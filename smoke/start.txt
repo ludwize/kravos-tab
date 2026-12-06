@@ -1,7 +1,6 @@
 Starting: Intent { cmp=net.kravos.tab/.MainActivity }
 Status: ok
-LaunchState: COLD
+LaunchState: UNKNOWN (0)
 Activity: net.kravos.tab/.MainActivity
-TotalTime: 2987
-WaitTime: 2996
+WaitTime: 1846
 Complete

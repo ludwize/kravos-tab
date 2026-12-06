@@ -5,15 +5,15 @@ not found: 2
 shot 01c-card-2
 tapped Tab
 shot 01d-tab
-tapped Glasno
+not found: Glasno
 shot 02-playing
-tapped Detalji
+not found: Detalji
 shot 03-details
-tapped Sve funkcije nota (3, b7, prolazne…)
+not found: Sve funkcije nota (3, b7, prolazne…)
 not found: Sve funkcije nota
 shot 04-all-functions
-tapped Detalji
-tapped Podešavanja
+not found: Detalji
+not found: Podešavanja
 shot 05-settings
-tapped Kartice
+not found: Kartice
 shot 06-landscape
