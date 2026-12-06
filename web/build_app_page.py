@@ -64,7 +64,7 @@ if SITE:
     shim = shim.replace('__GOOGLE_WEB_CLIENT_ID__', os.environ.get('GOOGLE_WEB_CLIENT_ID', '__GOOGLE_WEB_CLIENT_ID__'))
     rep('<script src="alphaTab.min.js"></script>',
         '<script src="https://accounts.google.com/gsi/client" async></script>\n<script>\n' + shim + '</script>\n<script src="alphaTab.min.js"></script>')
-    rep('<title data-kt>Kravos Tab</title>', '<title data-kt>Kravos Tab</title>\n<meta name="robots" content="noindex">')
+    rep('<title data-kt>Tab</title>', '<title data-kt>Tab</title>\n<meta name="robots" content="noindex">')
 
 # Cyrillic -> Serbian Latin (UI text of the app is Latin)
 CY = dict(zip('абвгдђежзијклљмнњопрстћуфхцчџшАБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ',
