@@ -60,7 +60,7 @@ $('#updBtn').onclick=()=>N.installUpdate();
 $('#updLater').onclick=()=>{$('#updBar').hidden=true};
 document.addEventListener('click',e=>{const m=$('#setMenu');if(m.open&&!m.contains(e.target))m.open=false});
 function initLibrary(){
-  if(!N){toast('Покрени ово у апликацији Kravos Tab.');return}
+  if(!N){toast('Покрени ово у апликацији Tab.');return}
   try{LIB.state=JSON.parse(N.state())}catch(e){}
   updateSettings();
   N.refresh();

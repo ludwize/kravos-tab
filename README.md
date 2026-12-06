@@ -1,4 +1,4 @@
-# Kravos Tab
+# Tab (formerly Kravos Tab)
 
 Personal Android bass tab player in the spirit of Songsterr: full bass tab, MIDI band to play along with,
 chord names and note functions (R, 5, b3, b7…) on the tab, a one-line hint per song section, tempo and loop.

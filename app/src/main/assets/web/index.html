@@ -1,5 +1,5 @@
 <!doctype html><html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
-<title data-kt>Kravos Tab</title>
+<title data-kt>Tab</title>
 <meta data-kt name="claude:viewport-fit-sides" content="cover">
 <style data-kt>
 /* Layout: one column — song shelf on top, a single hint line, the tab sheet, and a transport strip with the level switch. */
@@ -142,7 +142,7 @@ body.cards #cardsView{display:grid!important}
 </style>
 
 <header data-kt class="top gut">
-  <span class="brand">KRAVOS <i>TAB</i></span>
+  <span class="brand"><i>TAB</i></span>
   <div class="levels views" id="viewSw" role="tablist" aria-label="Prikaz"><button data-v="cards" role="tab">Kartice</button><button data-v="tab" role="tab">Tab</button></div>
   <div class="shelf">
     <select id="songSel" aria-label="Moje pesme"></select>
@@ -591,7 +591,7 @@ $('#updBtn').onclick=()=>N.installUpdate();
 $('#updLater').onclick=()=>{$('#updBar').hidden=true};
 document.addEventListener('click',e=>{const m=$('#setMenu');if(m.open&&!m.contains(e.target))m.open=false});
 function initLibrary(){
-  if(!N){toast('Pokreni ovo u aplikaciji Kravos Tab.');return}
+  if(!N){toast('Pokreni ovo u aplikaciji Tab.');return}
   try{LIB.state=JSON.parse(N.state())}catch(e){}
   updateSettings();
   N.refresh();
