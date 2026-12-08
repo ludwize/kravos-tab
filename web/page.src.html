@@ -391,11 +391,12 @@ function toStandard(staff){
   }}
 }
 const stdKey=()=>(S.title||'').trim().toLowerCase();
-// The Real Me is played with the file's frets on a standard-tuned bass, a half step above the record
+// The Real Me recording sits about 20 cents sharp (see keyFine)
 const upSong=()=>/real me/.test(stdKey());
 function pickTuning(score){
   const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning),low=can&&!!(OPT.low||{})[stdKey()];
-  S.std=low?'low':can&&upSong()?'up':null;
+  // default for every half-step-down file (as first set up for The Real Me): the file's frets on a standard-tuned bass
+  S.std=low?'low':can?'up':null;
   $('#stdGrp').hidden=!can;
   $$('#stdSw button').forEach(b=>{const x=(b.dataset.v==='1')===low;b.classList.toggle('on',x);b.setAttribute('aria-checked',x)});
   if(low)toStandard(staff);
@@ -451,7 +452,7 @@ async function shiftAudio(raw,semi){
     SHIFT.key=key;SHIFT.wav=new Uint8Array(buf);return SHIFT.wav;
   }finally{w.terminate();URL.revokeObjectURL(url)}
 }
-// semitones chosen on screen; The Real Me starts at +1 when played with the file's frets
+// semitones chosen on screen; a half-step-down song starts at +1 when played with the file's frets
 const keyId=()=>stdKey()+(S.std==='low'?'|low':'');
 const keySteps=()=>{const v=(OPT.key||{})[keyId()];return v===undefined?(S.std==='up'?1:0):v};
 // this recording sits about 20 cents sharp; pull it onto a normal tuner
