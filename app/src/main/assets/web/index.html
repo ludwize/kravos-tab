@@ -103,6 +103,11 @@ body.cards #cardsView{display:grid!important}
 .chords dd{margin:0;font:700 14.5px/1.4 var(--f-mono)}
 .card h3{font:600 12px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .card p{margin:0;font-size:15.5px;line-height:1.6;max-width:64ch}
+.maps{display:flex;flex-direction:column;gap:10px}
+.maps figure{margin:0;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.maps figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:14px}
+.maps small{color:var(--muted);font-size:13px}
+.card>*{flex:none}
 .ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .ex label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;font-size:15px;line-height:1.5}
 .ex input{accent-color:var(--accent);width:18px;height:18px;margin-top:2px}
@@ -206,7 +211,7 @@ const BUILTIN_LESSONS = {
   }
 };
 
-// Kartice: osam pesama iz seta, svaka uči jedan pojam iz teorije. Redosled je redosled učenja.
+// Kartice: devet pesama iz seta, svaka uči jedan pojam iz teorije. Redosled je redosled učenja.
 const CARDS = [
   {
     id: "tnt", title: "T.N.T.", artist: "AC/DC", year: "1975",
@@ -319,6 +324,26 @@ const CARDS = [
       "Uz snimak prvo koreni glavnog rifa. Uvod tek kad prve dve vežbe legnu."
     ],
     sources: [["Wikipedia: For Whom the Bell Tolls", "https://en.wikipedia.org/wiki/For_Whom_the_Bell_Tolls_(Metallica_song)"], ["Hooktheory: For Whom the Bell Tolls", "https://hooktheory.com/theorytab/view/metallica/for-whom-the-bell-tolls"], ["Bass Musician Magazine", "https://bassmusicianmagazine.com/2015/10/bass-lines-by-jaime-vazquez-part-xv-metallicas-for-whom-the-bell-tolls/amp/"]]
+  },
+  {
+    id: "realme", title: "The Real Me", artist: "W.A.S.P.", year: "1989",
+    concept: "Blokovi na vratu",
+    facts: [["Tonalitet", "C mol (po prstima)"], ["Tempo", "151 BPM"], ["Štim", "u tabu pola tona niže, proveri uz snimak"]],
+    chords: [["Uvod", "takt 1, 3, 5"], ["Glavni rif", "17–19, 21–23, 37–38, 73–74"], ["Oktava", "20, 24, 39"], ["Zalet", "10, 12, 30, 45–46, 66"], ["Gornja kutija", "15–16, 54–55, 79–80, 109–110"]],
+    maps: [
+      { t: "1. Zalet", from: 0, to: 4, dots: ["E0", "E1", "E2", "E3", "A0", "A1", "A2", "A3"], seq: "E: 0 1 2 3 → A: 0 1 2 → A3", tip: "Prag po prag, sve do C." },
+      { t: "2. Glavni rif", from: 0, to: 4, dots: ["A3", "E1", "E3", "A1", "D1", "D0"], seq: "A3 · E1 E3 A1 · A3 D1 D0 A3", tip: "C je dom, uvek se vraćaš na njega." },
+      { t: "3. Oktava", from: 2, to: 6, dots: ["A3", "G5"], seq: "A3, pa G5 u nizu", tip: "Ista nota oktavu više: dve žice tanje, dva praga dalje." },
+      { t: "4. Gornja kutija", from: 8, to: 12, dots: ["D8", "D10", "G8", "G10", "G12"], seq: "D10 D10 D10 · G8 D10 G10 G8", tip: "C mol pentatonika, ceo blok pod rukom na 8. pragu." }
+    ],
+    theory: "Skoro cela pesma je u C molu, i to uglavnom pentatonika: C E♭ F G B. Zato ne pamtiš 122 takta, nego nekoliko oblika na vratu i redosled kojim se javljaju. Zalet je hromatika: svaki prag redom, kao uvod u notu na koju slećeš.",
+    listen: "Slušaj kad se bas vrati na C. To je znak da je blok gotov i da počinje sledeći.",
+    exercises: [
+      "Zalet i glavni rif polako (oko 100 BPM), bez gledanja u tab.",
+      "Oktava i gornja kutija: gledaj samo dijagram i izgovaraj gde ti je C.",
+      "Ceo tab u prikazu Tab na 75% tempa, pa diži do 151."
+    ],
+    sources: [["Analiza tvog GP5 fajla", ""]]
   }
 ];
 
@@ -495,13 +520,25 @@ function openSrc(src,id){
   build();
 }
 
-// ---------- cards (8 songs in learning order) ----------
+// ---------- cards (songs in learning order) ----------
 const escC=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CV={cur:store.get('kt-card')||CARDS[0].id};
 const exState=id=>store.get('kt-ex:'+id)||[];
 const cardDone=c=>{const e=exState(c.id);return c.exercises.every((_,i)=>e[i])};
 const normT=t=>String(t).toLowerCase().replace(/[’'`.]/g,'').replace(/\s+/g,' ').trim();
 function cardSong(c){const want=normT(c.title);const o=[...document.querySelectorAll('#songSel option')].find(o=>o.value&&normT(o.textContent).includes(want));return o?o.value:null}
+// fretboard map: dots are "<string><fret>", C is highlighted
+function fretMap(m){
+  const N=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B','H'],base={G:7,D:2,A:9,E:4},Y={G:16,D:46,A:76,E:106};
+  const W=52,X0=24,n=m.to-m.from+1,width=X0+n*W+4,x=f=>X0+(f-m.from)*W+W/2;
+  let s=`<svg viewBox="0 0 ${width} 140" style="width:100%;max-width:${width*1.15}px;display:block" role="img" aria-label="${escC(m.t+': '+m.seq)}">`;
+  for(const k in Y)s+=`<line x1="${X0}" y1="${Y[k]}" x2="${width-4}" y2="${Y[k]}" stroke="var(--line)" stroke-width="1.5"/><text x="8" y="${Y[k]+4}" font-size="12" fill="var(--muted)">${k}</text>`;
+  for(let i=0;i<=n;i++)s+=`<line x1="${X0+i*W}" y1="16" x2="${X0+i*W}" y2="106" stroke="var(--line)"/>`;
+  for(let f=m.from;f<=m.to;f++)s+=`<text x="${x(f)}" y="136" font-size="11" text-anchor="middle" fill="var(--muted)">${f}</text>`;
+  for(const d of m.dots){const k=d[0],f=+d.slice(1),name=N[(base[k]+f)%12],root=name==='C';
+    s+=`<circle cx="${x(f)}" cy="${Y[k]}" r="12" fill="${root?'var(--accent)':'var(--chip)'}" stroke="${root?'var(--accent)':'var(--muted)'}"/><text x="${x(f)}" y="${Y[k]+4}" font-size="11" font-weight="700" text-anchor="middle" fill="${root?'var(--accent-ink)':'var(--ink)'}">${name}</text>`}
+  return s+'</svg>';
+}
 function renderCards(){
   const done=CARDS.filter(cardDone).length;
   $('#cList').innerHTML='<div class="prog">'+done+' / '+CARDS.length+' pesama naučeno</div>'+CARDS.map((c,i)=>`<button class="ci ${c.id===CV.cur?'on':''} ${cardDone(c)?'done':''}" data-id="${c.id}" aria-label="${escC(c.title)}"><span class="n">${i+1}</span><b>${escC(c.title)}</b><span class="ck">${cardDone(c)?'✓':''}</span><small>${escC(c.concept)}</small></button>`).join('');
@@ -510,6 +547,7 @@ function renderCards(){
   <div><h2>${escC(c.title)}</h2><div class="by">${escC(c.artist)} · ${escC(c.year)}</div></div>
   <div class="facts">${c.facts.map(f=>`<span>${escC(f[0])}: <b>${escC(f[1])}</b></span>`).join('')}</div>
   <dl class="chords">${c.chords.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl>
+  ${c.maps?`<section><h3>Mapa na vratu</h3><div class="maps">${c.maps.map(m=>`<figure><figcaption><b>${escC(m.t)}</b><span class="mono">${escC(m.seq)}</span></figcaption>${fretMap(m)}<small>${escC(m.tip)}</small></figure>`).join('')}</div></section>`:''}
   <section><h3>Teorija</h3><p>${escC(c.theory)}</p></section>
   <section><h3>Šta da čuješ</h3><p>${escC(c.listen)}</p></section>
   <section><h3>Vežbe uz snimak</h3><ol class="ex">${c.exercises.map((x,k)=>`<li><label><input type="checkbox" data-ex="${k}" ${e[k]?'checked':''}><span>${escC(x)}</span></label></li>`).join('')}</ol></section>
