@@ -1,0 +1,19 @@
+shot 01-cards
+not found: Paranoid
+shot 01b-card-paranoid
+not found: 2
+shot 01c-card-2
+not found: Tab
+shot 01d-tab
+not found: Glasno
+shot 02-playing
+not found: Detalji
+shot 03-details
+not found: Sve funkcije nota (3, b7, prolazne…)
+not found: Sve funkcije nota
+shot 04-all-functions
+not found: Detalji
+not found: Podešavanja
+shot 05-settings
+tapped Kartice
+shot 06-landscape
