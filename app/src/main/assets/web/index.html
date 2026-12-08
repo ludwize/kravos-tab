@@ -176,10 +176,14 @@ body.cards #cardsView{display:grid!important}
   <button class="play" id="playBtn" aria-label="Pusti"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4l13 8-13 8z"/></svg></button>
   <button class="round" id="stopBtn" aria-label="Na početak"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
   <span class="time" id="time">0:00</span>
-  <div class="grpl"><span class="lbl">Bas</span><div class="levels" id="bassVol" role="radiogroup" aria-label="Jačina basa">
+  <div class="grpl" id="bassGrp"><span class="lbl">Bas</span><div class="levels" id="bassVol" role="radiogroup" aria-label="Jačina basa">
     <button data-v="1" role="radio" class="on">Glasno</button>
     <button data-v="0.35" role="radio">Tiho</button>
     <button data-v="0" role="radio">Bez</button>
+  </div></div>
+  <div class="grpl" id="srcGrp" hidden><span class="lbl">Zvuk</span><div class="levels" id="srcSw" role="radiogroup" aria-label="Izvor zvuka">
+    <button data-v="1" role="radio">Snimak</button>
+    <button data-v="0" role="radio">Sint</button>
   </div></div>
   <details class="more" id="more"><summary class="btn">Detalji</summary>
     <div class="menu">
@@ -389,7 +393,12 @@ st.player.soundFont=null;
 colorize(st);
 const api=new AT.AlphaTabApi($('#at'),st);
 window.ktApi=api;
+// the synth loses its sound font whenever alphaTab swaps players, so loading it is repeatable
+function loadSF(){
 fetch('sonivox.sf3').then(r=>r.arrayBuffer()).then(b=>api.loadSoundFont(new Uint8Array(b),false)).catch(e=>console.error(e));
+}
+loadSF();
+let useRec=false; // true while the recording embedded in the file is what plays
 api.renderFinished.on(()=>{$('#loading').hidden=true;setTimeout(()=>{applyOpts();if(S.loop&&S.loopSec)highlight(S.loopSec)},80)});
 api.error.on(e=>{console.error(e)});
 api.playerReady.on(applyOpts);
@@ -493,6 +502,19 @@ function showSection(mbi){
   $('#hSec').textContent=sec.label;$('#hProg').textContent=prog;$('#hTip').textContent=tip;
 }
 
+// recording (needs a .gp with an audio track and sync points) or synth
+function pickPlayer(score){
+  const has=!!(score.backingTrack&&score.backingTrack.rawAudioFile),rec=has&&OPT.rec!==false;
+  $('#srcGrp').hidden=!has;$('#bassGrp').hidden=rec;
+  $$('#srcSw button').forEach(b=>{const on=(b.dataset.v==='1')===rec;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+  if(rec===useRec)return;useRec=rec;
+  api.settings.player.playerMode=rec?AT.PlayerMode.EnabledAutomatic:AT.PlayerMode.EnabledSynthesizer;
+  // alphaTab picks the player from the loaded score, so hand it the new score first
+  api.renderScore(score,[S.track]);api.updateSettings();
+  if(!rec)loadSF();
+}
+$$('#srcSw button').forEach(b=>b.onclick=()=>{OPT.rec=b.dataset.v==='1';saveOpt();build()});
+
 // ---------- build & render ----------
 function build(){
   if(!S.src)return;
@@ -506,7 +528,7 @@ function build(){
   applyLabels();
   S.loop=false;S.loopSec=null;$('#loopBtn').classList.remove('on');
   tuningBanner();curSec=null;showSection(0);
-  $('#loading').hidden=false;api.renderScore(score,[S.track]);
+  $('#loading').hidden=false;pickPlayer(score);api.renderScore(score,[S.track]);
 }
 function tuningBanner(){
   const tu=S.score.tracks[S.track].staves[0].tuning,el=$('#tuneBanner');
