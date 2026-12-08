@@ -185,6 +185,10 @@ body.cards #cardsView{display:grid!important}
     <button data-v="1" role="radio">Snimak</button>
     <button data-v="0" role="radio">Sint</button>
   </div></div>
+  <div class="grpl" id="stdGrp" hidden><span class="lbl">Štim</span><div class="levels" id="stdSw" role="radiogroup" aria-label="Štim basa">
+    <button data-v="1" role="radio">Običan</button>
+    <button data-v="0" role="radio">Iz fajla</button>
+  </div></div>
   <details class="more" id="more"><summary class="btn">Detalji</summary>
     <div class="menu">
       <label><input type="checkbox" id="optChords" checked>Akordi iznad taba</label>
@@ -332,17 +336,17 @@ const CARDS = [
   {
     id: "realme", title: "The Real Me", artist: "W.A.S.P.", year: "1989",
     concept: "Blokovi na vratu",
-    facts: [["Tonalitet", "hvataš C♯ mol, zvuči C mol"], ["Tempo", "151 BPM"], ["Štim", "pola tona niže (D♯ G♯ C♯ F♯)"]],
-    chords: [["Uvod", "takt 1, 3, 5"], ["Zalet", "10, 14, 26, 30, 34, 66"], ["Pečat", "13, 25, 29, 69"], ["Strofa", "17–19, 37–39, 73–75, 97–99"], ["Uspon", "19, 23, 39, 51, 75, 79, 99"], ["Finale", "113–118"]],
+    facts: [["Tonalitet", "C mol, kao snimak"], ["Tempo", "151 BPM"], ["Štim", "običan (E A D G)"]],
+    chords: [["Uvod", "takt 1, 3, 5"], ["Zalet", "10, 14, 26, 30, 34, 66"], ["Pečat", "13, 25, 29, 69"], ["Strofa", "17–19, 37–39, 73–75, 97–99"], ["Uspon", "19, 23, 39, 51, 75, 79, 99"], ["Oktava više", "47, 83, 91 (D1 umesto dubokog D♯)"], ["Finale", "113–118"]],
     maps: [
-      { t: "1. Zalet", from: 0, to: 4, dots: ["E1", "E2", "E3", "E4", "A1", "A2", "A3", "A4"], seq: "E: 1 2 3 4 → A: 1 2 3 → A4", tip: "Svaki prst svoj prag, sve do C♯ na A žici." },
-      { t: "2. Pečat", from: 1, to: 5, dots: ["A4", "D2"], seq: "A4 D2 A4", tip: "Kraj fraze: koren, mala terca, koren." },
-      { t: "3. Motor", from: 1, to: 5, dots: ["A4", "A2"], seq: "A4 A4 A4 A4 …", tip: "Ravne osminke na korenu. Negde pred kraj takta kratko A2." },
-      { t: "4. Uspon", from: 1, to: 6, dots: ["A4", "D1", "D2", "D4", "D6", "G4", "G6"], seq: "A4 · D2 D1 D2 D4 D6 · G4 G6", tip: "Od donjeg C♯ do gornjeg. Strofa je: motor, odgovor, uspon." },
-      { t: "5. Finale", from: 6, to: 11, dots: ["E9", "E7", "D11", "D9"], seq: "E9 … E7 E7 E9 E9, pa isto na D11 / D9", tip: "Isti oblik, samo oktavu više." }
+      { t: "1. Zalet", root: "C", from: 0, to: 3, dots: ["E0", "E1", "E2", "E3", "A0", "A1", "A2", "A3"], seq: "E: 0 1 2 3 → A: 0 1 2 → A3", tip: "Prazna žica, pa prsti redom, sve do C na A žici." },
+      { t: "2. Pečat", root: "C", from: 0, to: 4, dots: ["A3", "D1"], seq: "A3 D1 A3", tip: "Kraj fraze: koren, mala terca, koren." },
+      { t: "3. Motor", root: "C", from: 0, to: 4, dots: ["A3", "A1"], seq: "A3 A3 A3 A3 …", tip: "Ravne osminke na korenu. Negde pred kraj takta kratko A1." },
+      { t: "4. Uspon", root: "C", from: 0, to: 5, dots: ["A3", "D0", "D1", "D3", "D5", "G3", "G5"], seq: "A3 · D1 D0 D1 D3 D5 · G3 G5", tip: "Od donjeg C do gornjeg. Strofa je: motor, odgovor, uspon." },
+      { t: "5. Finale", root: "C", from: 5, to: 10, dots: ["E8", "E6", "D10", "D8"], seq: "E8 … E6 E6 E8 E8, pa isto na D10 / D8", tip: "Isti oblik, samo oktavu više." }
     ],
-    theory: "Pesma je u C♯ molu (po prstima), a okosnica je pentatonika: C♯ E F♯ G♯ H. Zato ne pamtiš sve taktove, nego nekoliko oblika na vratu i redosled kojim se javljaju. C♯ imaš na više mesta: A4, G6, E9 i D11.",
-    listen: "Slušaj kad se bas vrati na C♯. To je znak da je blok gotov i da počinje sledeći.",
+    theory: "Pesma je u C molu, a okosnica je pentatonika: C D♯ F G B (D♯ je isto što i E♭). Zato ne pamtiš sve taktove, nego nekoliko oblika na vratu i redosled kojim se javljaju. C imaš na više mesta: A3, G5, E8 i D10.",
+    listen: "Slušaj kad se bas vrati na C. To je znak da je blok gotov i da počinje sledeći.",
     exercises: [
       "Zalet i pečat polako (oko 100 BPM), bez gledanja u tab.",
       "Strofa (takt 17–19) u krug: motor, odgovor, uspon.",
@@ -515,6 +519,34 @@ function pickPlayer(score){
 }
 $$('#srcSw button').forEach(b=>b.onclick=()=>{OPT.rec=b.dataset.v==='1';saveOpt();build()});
 
+// ---------- play a half-step-down bass part in standard tuning (one fret lower) ----------
+// Pitches stay the same. An open string moves to fret 4 of the string below; below the low E
+// there is nothing, so that note (and the rest of its low run in the bar) goes up an octave.
+function halfDown(tu){return [[42,37,32,27],[42,37,32,27,22]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]))}
+function toStandard(staff){
+  staff.stringTuning.tunings=staff.tuning.map(p=>p+1);
+  try{staff.stringTuning.finish()}catch(e){}
+  staff.stringTuning.name=''; // drops the file's "tune down 1/2 step" note
+  for(const bar of staff.bars)for(const v of bar.voices){let up=false;for(const b of v.beats){
+    for(const n of b.notes){
+      if(n.isDead){if(n.fret>0)n.fret--;continue}
+      if(n.string===1&&(n.fret===0||(up&&n.fret<=4))){up=true;n.string=3;n.fret+=1}
+      else if(n.fret>0)n.fret--;
+      else{n.string--;n.fret=4}
+    }
+    if(b.noteStringLookup)b.noteStringLookup=new Map(b.notes.map(n=>[n.string,n]));
+  }}
+}
+const stdKey=()=>(S.title||'').trim().toLowerCase();
+function pickTuning(score){
+  const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning);
+  const saved=(OPT.stdTune||{})[stdKey()],on=can&&(saved===undefined?/real me/.test(stdKey()):saved);
+  S.std=on;$('#stdGrp').hidden=!can;
+  $$('#stdSw button').forEach(b=>{const x=(b.dataset.v==='1')===on;b.classList.toggle('on',x);b.setAttribute('aria-checked',x)});
+  if(on)toStandard(staff);
+}
+$$('#stdSw button').forEach(b=>b.onclick=()=>{OPT.stdTune=Object.assign({},OPT.stdTune,{[stdKey()]:b.dataset.v==='1'});saveOpt();build()});
+
 // ---------- build & render ----------
 function build(){
   if(!S.src)return;
@@ -524,6 +556,7 @@ function build(){
   catch(e){console.error(e);toast('Fajl nije moguće pročitati. Podržani su Guitar Pro i MusicXML.',5000);return}
   S.score=score;S.title=score.title||'';
   const bi=score.tracks.findIndex(isBass);S.track=bi<0?0:bi;
+  pickTuning(score);
   analyse();
   applyLabels();
   S.loop=false;S.loopSec=null;$('#loopBtn').classList.remove('on');
@@ -533,6 +566,7 @@ function build(){
 function tuningBanner(){
   const tu=S.score.tracks[S.track].staves[0].tuning,el=$('#tuneBanner');
   const std=[[43,38,33,28],[43,38,33,28,23],[48,43,38,33,28,23]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]));
+  if(S.std){el.textContent='Prepravljeno za običan štim: jedan prag niže nego u fajlu.';el.hidden=false;return}
   if(!tu.length||std){el.hidden=true;return}
   el.innerHTML='Pazi na štim: <span class="mono">'+[...tu].reverse().map(nn).join(' ')+'</span>';el.hidden=false;
 }

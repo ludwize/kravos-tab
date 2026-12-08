@@ -176,6 +176,10 @@ body.cards #cardsView{display:grid!important}
     <button data-v="1" role="radio">Снимак</button>
     <button data-v="0" role="radio">Синт</button>
   </div></div>
+  <div class="grpl" id="stdGrp" hidden><span class="lbl">Штим</span><div class="levels" id="stdSw" role="radiogroup" aria-label="Штим баса">
+    <button data-v="1" role="radio">Обичан</button>
+    <button data-v="0" role="radio">Из фајла</button>
+  </div></div>
   <details class="more" id="more"><summary class="btn">Детаљи</summary>
     <div class="menu">
       <label><input type="checkbox" id="optChords" checked>Акорди изнад таба</label>
@@ -363,6 +367,34 @@ function pickPlayer(score){
 }
 $$('#srcSw button').forEach(b=>b.onclick=()=>{OPT.rec=b.dataset.v==='1';saveOpt();build()});
 
+// ---------- play a half-step-down bass part in standard tuning (one fret lower) ----------
+// Pitches stay the same. An open string moves to fret 4 of the string below; below the low E
+// there is nothing, so that note (and the rest of its low run in the bar) goes up an octave.
+function halfDown(tu){return [[42,37,32,27],[42,37,32,27,22]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]))}
+function toStandard(staff){
+  staff.stringTuning.tunings=staff.tuning.map(p=>p+1);
+  try{staff.stringTuning.finish()}catch(e){}
+  staff.stringTuning.name=''; // drops the file's "tune down 1/2 step" note
+  for(const bar of staff.bars)for(const v of bar.voices){let up=false;for(const b of v.beats){
+    for(const n of b.notes){
+      if(n.isDead){if(n.fret>0)n.fret--;continue}
+      if(n.string===1&&(n.fret===0||(up&&n.fret<=4))){up=true;n.string=3;n.fret+=1}
+      else if(n.fret>0)n.fret--;
+      else{n.string--;n.fret=4}
+    }
+    if(b.noteStringLookup)b.noteStringLookup=new Map(b.notes.map(n=>[n.string,n]));
+  }}
+}
+const stdKey=()=>(S.title||'').trim().toLowerCase();
+function pickTuning(score){
+  const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning);
+  const saved=(OPT.stdTune||{})[stdKey()],on=can&&(saved===undefined?/real me/.test(stdKey()):saved);
+  S.std=on;$('#stdGrp').hidden=!can;
+  $$('#stdSw button').forEach(b=>{const x=(b.dataset.v==='1')===on;b.classList.toggle('on',x);b.setAttribute('aria-checked',x)});
+  if(on)toStandard(staff);
+}
+$$('#stdSw button').forEach(b=>b.onclick=()=>{OPT.stdTune=Object.assign({},OPT.stdTune,{[stdKey()]:b.dataset.v==='1'});saveOpt();build()});
+
 // ---------- build & render ----------
 function build(){
   if(!S.src)return;
@@ -372,6 +404,7 @@ function build(){
   catch(e){console.error(e);toast('Фајл није могуће прочитати. Подржани су Guitar Pro и MusicXML.',5000);return}
   S.score=score;S.title=score.title||'';
   const bi=score.tracks.findIndex(isBass);S.track=bi<0?0:bi;
+  pickTuning(score);
   analyse();
   applyLabels();
   S.loop=false;S.loopSec=null;$('#loopBtn').classList.remove('on');
@@ -381,6 +414,7 @@ function build(){
 function tuningBanner(){
   const tu=S.score.tracks[S.track].staves[0].tuning,el=$('#tuneBanner');
   const std=[[43,38,33,28],[43,38,33,28,23],[48,43,38,33,28,23]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]));
+  if(S.std){el.textContent='Преправљено за обичан штим: један праг ниже него у фајлу.';el.hidden=false;return}
   if(!tu.length||std){el.hidden=true;return}
   el.innerHTML='Пази на штим: <span class="mono">'+[...tu].reverse().map(nn).join(' ')+'</span>';el.hidden=false;
 }
