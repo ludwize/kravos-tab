@@ -221,6 +221,14 @@ const BUILTIN_LESSONS = {
     bridge: "Opet Em – D – C, ali sporije. Mesto za tvoj filer.",
     solo: "Em – D – C ispod sola. Bas malo šeta, koren na prvoj dobi.",
     outro: "Ponavlja uvod i spušta se na E."
+  },
+  "n.i.b.": {
+    bassically: "Geezer-ov solo uvod uz wah: E mol pentatonika (E G A H D). Sviraj polako, fraza po fraza.",
+    intro: "Rif na E: koren, pa D i G. Ista pentatonika kao u Paranoid-u.",
+    verse: "Gitare menjaju E i D, bas drži E na prvoj dobi. Sve ostalo su note iz pentatonike.",
+    prelaz: "Silazak E – D – C – H. Poslednja nota H vodi nazad na E.",
+    bridge: "E – D – C – H (i – ♭VII – ♭VI – V). H je dominanta, napetost pre povratka na E.",
+    solo: "Isti silazak E – D – C – H ispod sola. Drži korene, gitara ima prostor."
   }
 };
 
@@ -472,7 +480,7 @@ function analyse(){
     }
   }
   S.sections=[];S.secOf=[];let cur=null;
-  score.masterBars.forEach((m,i)=>{if(i===0||m.section){const name=m.section?(m.section.text||''):'';cur={name,label:srLabel(name)||'Početak',kind:kindOf(name),start:i,end:i};S.sections.push(cur)}cur.end=i;S.secOf[i]=cur});
+  score.masterBars.forEach((m,i)=>{if(i===0||m.section){const name=m.section?(m.section.text||''):'';cur={name,label:srLabel(name)||(i===0?'Početak':'Prelaz'),kind:kindOf(name)||(i>0&&!name.trim()?'prelaz':null),start:i,end:i};S.sections.push(cur)}cur.end=i;S.secOf[i]=cur});
 }
 const WORDS=[[/pre-?chorus/i,'Predrefren'],[/chorus/i,'Refren'],[/verse/i,'Strofa'],[/intro/i,'Uvod'],[/bridge/i,'Bridž'],[/guitar solo/i,'Solo'],[/solo/i,'Solo'],[/outro/i,'Odjava'],[/interlude/i,'Međuigra'],[/ending/i,'Kraj'],[/riff/i,'Rif'],[/break/i,'Brejk']];
 function srLabel(s){if(!s)return '';let o=s.trim();if(/outro/i.test(o)&&/chorus/i.test(o))return 'Refren (odjava)';for(const [re,w] of WORDS)o=o.replace(re,w);return o}
@@ -507,7 +515,7 @@ function showSection(mbi){
   const sec=S.secOf[mbi];if(!sec||sec===curSec)return;curSec=sec;
   const prog=progression(sec).map(c=>c.name).join(' – ');
   const L=BUILTIN_LESSONS[S.title.trim().toLowerCase()];
-  const tip=(L&&L[sec.kind])||'';
+  const tip=(L&&(L[sec.kind]||L[sec.name.trim().toLowerCase()]))||'';
   $('#hSec').textContent=sec.label;$('#hProg').textContent=prog;$('#hTip').textContent=tip;
 }
 
