@@ -176,9 +176,14 @@ body.cards #cardsView{display:grid!important}
     <button data-v="1" role="radio">Снимак</button>
     <button data-v="0" role="radio">Синт</button>
   </div></div>
-  <div class="grpl" id="stdGrp" hidden><span class="lbl">Штим</span><div class="levels" id="stdSw" role="radiogroup" aria-label="Штим баса">
-    <button data-v="1" role="radio">Обичан</button>
+  <div class="grpl" id="stdGrp" hidden><span class="lbl">Прагови</span><div class="levels" id="stdSw" role="radiogroup" aria-label="Прагови на басу">
     <button data-v="0" role="radio">Из фајла</button>
+    <button data-v="1" role="radio">Праг ниже</button>
+  </div></div>
+  <div class="grpl" id="keyGrp" hidden><span class="lbl">Тон снимка</span><div class="levels" role="group" aria-label="Тон снимка у полустепенима">
+    <button id="keyDown" aria-label="Спусти пола тона">−</button>
+    <button id="keyVal" aria-label="Врати на почетно">0</button>
+    <button id="keyUp" aria-label="Подигни пола тона">+</button>
   </div></div>
   <details class="more" id="more"><summary class="btn">Детаљи</summary>
     <div class="menu">
@@ -386,14 +391,80 @@ function toStandard(staff){
   }}
 }
 const stdKey=()=>(S.title||'').trim().toLowerCase();
+// The Real Me is played with the file's frets on a standard-tuned bass, a half step above the record
+const upSong=()=>/real me/.test(stdKey());
 function pickTuning(score){
-  const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning);
-  const saved=(OPT.stdTune||{})[stdKey()],on=can&&(saved===undefined?/real me/.test(stdKey()):saved);
-  S.std=on;$('#stdGrp').hidden=!can;
-  $$('#stdSw button').forEach(b=>{const x=(b.dataset.v==='1')===on;b.classList.toggle('on',x);b.setAttribute('aria-checked',x)});
-  if(on)toStandard(staff);
+  const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning),low=can&&!!(OPT.low||{})[stdKey()];
+  S.std=low?'low':can&&upSong()?'up':null;
+  $('#stdGrp').hidden=!can;
+  $$('#stdSw button').forEach(b=>{const x=(b.dataset.v==='1')===low;b.classList.toggle('on',x);b.setAttribute('aria-checked',x)});
+  if(low)toStandard(staff);
+  else if(S.std==='up'){staff.stringTuning.tunings=staff.tuning.map(p=>p+1);staff.stringTuning.name=''}
 }
-$$('#stdSw button').forEach(b=>b.onclick=()=>{OPT.stdTune=Object.assign({},OPT.stdTune,{[stdKey()]:b.dataset.v==='1'});saveOpt();build()});
+$$('#stdSw button').forEach(b=>b.onclick=()=>{OPT.low=Object.assign({},OPT.low,{[stdKey()]:b.dataset.v==='1'});saveOpt();build()});
+
+// ---------- key of the recording: shift pitch, keep tempo (so the sync points still fit) ----------
+function shiftWorker(){
+  const W=2048,H=1024,D=512;
+  self.onmessage=e=>{
+    const {ch,r,rate}=e.data,N=ch[0].length,M=Math.ceil(N*r)+W,C=ch.length;
+    const mono=new Float32Array(N);for(const c of ch)for(let i=0;i<N;i++)mono[i]+=c[i]/C;
+    const win=new Float32Array(W);for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);
+    // 1) stretch to r times the length (WSOLA)
+    const y=ch.map(()=>new Float32Array(M));
+    let prev=-1;
+    for(let k=0;k*H+W<M;k++){
+      let a=Math.round(k*H/r);
+      if(prev>=0){
+        const want=prev+H,lo=Math.max(0,a-D),hi=Math.min(N-W,a+D);
+        const score=p=>{let x=0,en=1e-9;for(let i=0;i<H;i+=4){const v=mono[p+i]||0;x+=v*(mono[want+i]||0);en+=v*v}return x/Math.sqrt(en)};
+        let best=Math.max(0,Math.min(a,N-W)),bs=-Infinity;
+        for(let p=lo;p<=hi;p+=6){const v=score(p);if(v>bs){bs=v;best=p}}
+        for(let p=Math.max(lo,best-5),end=Math.min(hi,best+5);p<=end;p++){const v=score(p);if(v>bs){bs=v;best=p}}
+        a=best;
+      }
+      prev=a;
+      for(let c=0;c<C;c++){const x=ch[c],o=y[c],at=k*H;for(let i=0;i<W;i++)o[at+i]+=(x[a+i]||0)*win[i]}
+    }
+    // 2) read it r times faster (back to the old length, new pitch) and write a 16-bit WAV
+    const buf=new ArrayBuffer(44+N*C*2),v=new DataView(buf),str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    str(0,'RIFF');v.setUint32(4,36+N*C*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,C,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*C*2,true);v.setUint16(32,C*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,N*C*2,true);
+    const pcm=new Int16Array(buf,44);
+    for(let c=0;c<C;c++){const s=y[c];for(let i=0;i<N;i++){
+      const p=i*r,j=p|0,t=p-j,a0=s[j-1]||0,a1=s[j]||0,a2=s[j+1]||0,a3=s[j+2]||0;
+      const val=a1+.5*t*(a2-a0+t*(2*a0-5*a1+4*a2-a3+t*(3*(a1-a2)+a3-a0)));
+      pcm[i*C+c]=Math.max(-1,Math.min(1,val))*32767}}
+    self.postMessage(buf,[buf]);
+  };
+}
+const SHIFT={key:'',wav:null};
+async function shiftAudio(raw,semi){
+  const key=S.title+'|'+raw.length+'|'+semi;
+  if(SHIFT.key===key)return SHIFT.wav;
+  const ctx=new OfflineAudioContext(2,1,44100),audio=await ctx.decodeAudioData(raw.slice().buffer);
+  const ch=[];for(let c=0;c<Math.min(2,audio.numberOfChannels);c++)ch.push(audio.getChannelData(c).slice());
+  const url=URL.createObjectURL(new Blob(['('+shiftWorker.toString()+')()'],{type:'text/javascript'}));
+  const w=new Worker(url);
+  try{
+    const buf=await new Promise((ok,no)=>{w.onmessage=e=>ok(e.data);w.onerror=no;w.postMessage({ch,r:Math.pow(2,semi/12),rate:audio.sampleRate},ch.map(c=>c.buffer))});
+    SHIFT.key=key;SHIFT.wav=new Uint8Array(buf);return SHIFT.wav;
+  }finally{w.terminate();URL.revokeObjectURL(url)}
+}
+// semitones chosen on screen; The Real Me starts at +1 when played with the file's frets
+const keyId=()=>stdKey()+(S.std==='low'?'|low':'');
+const keySteps=()=>{const v=(OPT.key||{})[keyId()];return v===undefined?(S.std==='up'?1:0):v};
+// this recording sits about 20 cents sharp; pull it onto a normal tuner
+const keyFine=()=>upSong()?-0.2:0;
+function keyUi(score){
+  const rec=!!(score.backingTrack&&score.backingTrack.rawAudioFile)&&OPT.rec!==false,n=keySteps();
+  $('#keyGrp').hidden=!rec;$('#keyVal').textContent=(n>0?'+':'')+n;
+  return rec?n+keyFine():0;
+}
+function setKey(n){if(!S.score)return;OPT.key=Object.assign({},OPT.key,{[keyId()]:Math.max(-4,Math.min(4,n))});saveOpt();build()}
+$('#keyDown').onclick=()=>setKey(keySteps()-1);
+$('#keyUp').onclick=()=>setKey(keySteps()+1);
+$('#keyVal').onclick=()=>{if(!S.score)return;const o=Object.assign({},OPT.key);delete o[keyId()];OPT.key=o;saveOpt();build()};
 
 // ---------- build & render ----------
 function build(){
@@ -409,12 +480,17 @@ function build(){
   applyLabels();
   S.loop=false;S.loopSec=null;$('#loopBtn').classList.remove('on');
   tuningBanner();curSec=null;showSection(0);
-  $('#loading').hidden=false;pickPlayer(score);api.renderScore(score,[S.track]);
+  $('#loading').hidden=false;
+  const run=S.run=(S.run||0)+1,semi=keyUi(score),go=()=>{pickPlayer(score);api.renderScore(score,[S.track])};
+  if(!semi){go();return}
+  shiftAudio(score.backingTrack.rawAudioFile,semi)
+    .then(wav=>{if(run!==S.run)return;score.backingTrack.rawAudioFile=wav;go()})
+    .catch(e=>{console.error(e);if(run!==S.run)return;toast('Тон снимка није промењен, свира оригинал.',4000);go()});
 }
 function tuningBanner(){
   const tu=S.score.tracks[S.track].staves[0].tuning,el=$('#tuneBanner');
   const std=[[43,38,33,28],[43,38,33,28,23],[48,43,38,33,28,23]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]));
-  if(S.std){el.textContent='Преправљено за обичан штим: један праг ниже него у фајлу.';el.hidden=false;return}
+  if(S.std){el.textContent=S.std==='low'?'Преправљено за обичан штим: један праг ниже него у фајлу.':'Обичан штим, прагови из фајла: свираш пола тона изнад оригинала.';el.hidden=false;return}
   if(!tu.length||std){el.hidden=true;return}
   el.innerHTML='Пази на штим: <span class="mono">'+[...tu].reverse().map(nn).join(' ')+'</span>';el.hidden=false;
 }
