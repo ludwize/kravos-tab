@@ -1,6 +1,0 @@
-Starting: Intent { cmp=net.kravos.tab/.MainActivity }
-Status: ok
-LaunchState: UNKNOWN (0)
-Activity: net.kravos.tab/.MainActivity
-WaitTime: 1846
-Complete
