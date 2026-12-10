@@ -1,5 +1,5 @@
 shot 01-cards
-not found: Paranoid
+tapped Paranoid
 shot 01b-card-paranoid
 not found: 2
 shot 01c-card-2
