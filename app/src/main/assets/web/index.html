@@ -347,18 +347,28 @@ const CARDS = [
     concept: "Blokovi na vratu",
     facts: [["Tonalitet", "H mol (pragovi −2 od fajla)"], ["Tempo", "151 BPM"], ["Štim", "običan (E A D G)"], ["Snimak", "−1 na originalu"]],
     chords: [["Uvod", "takt 1, 3, 5"], ["Zalet", "10, 14, 26, 30, 34, 66"], ["Pečat", "13, 25, 29, 69"], ["Strofa", "17–19, 37–39, 73–75, 97–99"], ["Uspon", "19, 23, 39, 51, 75, 79, 99"], ["Oktava više", "zalet, 47, 71, 83, 91 (ispod prazne E nema mesta)"], ["Finale", "113–118"]],
+    plan: [["1–8 Uvod", "korak 11"], ["9–16", "dugi H, zalet (7), fraza (8), pečat (3), zalet i odgovor"], ["17–28 Strofa", "motor (1), odgovor (4), uspon (5), spust (6), pa ponovo; 25–28 zalet i fraza"], ["29–36", "pečat, zalet, fraza, pa zalet i uspon"], ["37–45 Strofa 2", "kao 17–24, na kraju uzlaz (9)"], ["46–56 Most", "oblici iz uspona i odgovora"], ["57–72", "uvod visoko, pa zalet"], ["73–80 Strofa 3", "kao 17–24"], ["81–96", "galop A2 A0 i skokovi na E i D"], ["97–105 Strofa 4", "kao 17–24, pa uzlaz (9)"], ["106–119 Finale", "note na E7 i D9 (10)"]],
     maps: [
-      { t: "1. Zalet", root: "H", from: 0, to: 4, dots: ["D1", "D2", "D3", "D4", "G1", "G2", "G3", "A2"], seq: "D: 1 2 3 4 → G: 1 2 3 → A2", tip: "Ceo zalet je oktavu više, na D i G žici. Svaki prst svoj prag, a cilj je H na A žici." },
-      { t: "2. Pečat", root: "H", from: 0, to: 3, dots: ["A2", "D0"], seq: "A2 D0 A2", tip: "Kraj fraze: koren, mala terca, koren." },
-      { t: "3. Motor", root: "H", from: 0, to: 3, dots: ["A2", "A0"], seq: "A2 A2 A2 A2 …", tip: "Ravne osminke na korenu. Negde pred kraj takta kratko prazna A." },
-      { t: "4. Uspon", root: "H", from: 0, to: 4, dots: ["A2", "D0", "D2", "D4", "G2", "G4"], seq: "A2 · D0 D2 D4 · G2 G4", tip: "Od donjeg H do gornjeg. Strofa je: motor, odgovor, uspon." },
-      { t: "5. Finale", root: "H", from: 5, to: 9, dots: ["E7", "E5", "D9", "D7"], seq: "E7 … E5 E5 E7 E7, pa isto na D9 / D7", tip: "Isti oblik, samo oktavu više." }
+      { t: "1. Koren", bars: "17", root: "H", from: 0, to: 3, dots: ["A2"], seq: "A2 A2 A2 A2 A2 A2", tip: "Samo H na A žici, jedan prst.", do: "Ravne osminke uz snimak, dok ne prestaneš da gledaš u ruku." },
+      { t: "2. Prazna A", bars: "21", root: "H", from: 0, to: 3, dots: ["A2", "A0"], seq: "A2 A2 A2 A2 A0 A2 A0 A2", tip: "Isti motor, ali dva puta prazna žica umesto korena.", do: "Dodaj praznu A, pa se vrati na koren bez pauze." },
+      { t: "3. Pečat", bars: "25", root: "H", from: 0, to: 3, dots: ["A2", "D0"], seq: "A2 D0 A2", tip: "Kraj fraze: koren, mala terca, koren.", do: "Samo tri note. Ponavljaj u krug sa motorom iz koraka 1." },
+      { t: "4. Odgovor", bars: "18", root: "H", from: 0, to: 3, dots: ["A2", "D0", "A0"], seq: "A2 D0 D0 A0 A2 D0 A2 A2", tip: "Kratak odgovor na motor, sve u prvih 3 praga.", do: "Motor (korak 1), pa odmah odgovor. Dva takta u krug." },
+      { t: "5. Uspon", bars: "19", root: "H", from: 0, to: 4, dots: ["A2", "D0", "A4", "D2", "D4", "G2", "G4"], seq: "A2 · D0 A4 D0 D2 D4 · G2 G4", tip: "Od donjeg H do gornjeg. Prsti idu redom na D, pa preskok na G.", do: "Prvo samo poslednje četiri note (D2 D4 G2 G4), pa ceo takt." },
+      { t: "6. Spust", bars: "20", root: "H", from: 0, to: 7, dots: ["G4", "G7", "G6", "D7", "D4", "D2", "A2"], seq: "G4 G7 G6 D7 D4 D2 D4 A2", tip: "Vraćaš se sa gornjeg H dole na koren.", do: "Sviraj polako, kraj je uvek A2." },
+      { t: "7. Zalet", bars: "10", root: "H", from: 0, to: 4, dots: ["D1", "D2", "D3", "D4", "G1", "G2", "G3", "A2"], seq: "D: 1 2 3 4 → G: 1 2 3 → A2", tip: "Ceo zalet je oktavu više, jer ispod prazne E nema mesta. Svaki prst svoj prag, cilj je H na A žici.", do: "Prvo samo D žica 1 2 3 4, pa G žica 1 2 3, pa spoj." },
+      { t: "8. Fraza posle zaleta", bars: "11–12", root: "H", from: 0, to: 4, dots: ["A2", "A0", "D0", "G2", "G4", "D4", "D3", "D2"], seq: "A2 A0 D0 A0 A2 | G2 G4 G2 D4 D3 D2 D0 A2", tip: "Pečat, pa mali uspon na G i spuštanje natrag.", do: "Prva polovina (takt 11) i druga (takt 12) odvojeno, pa zajedno." },
+      { t: "9. Uzlaz visoko", bars: "44", root: "H", from: 7, to: 9, dots: ["G9", "G7", "D9", "D7", "A9"], seq: "G9 G7 D9 D9 D7 A9 D7 D9", tip: "Isti oblik kao uspon, samo na 7. do 9. pragu.", do: "Cela pesma vodi ovamo. Oseti gde je H: G9 i D9." },
+      { t: "10. Finale", bars: "113–118", root: "H", from: 5, to: 9, dots: ["E7", "E5", "D9", "D7"], seq: "E7 … E5 E5 E7 E7, pa isto na D9 / D7", tip: "Isti oblik, samo oktavu više. Jedna nota se ponavlja.", do: "Ravne osminke na E7, a pred kraj takta dva puta E5." },
+      { t: "11. Uvod", bars: "1–5", root: "H", from: 12, to: 19, dots: ["G14", "D12", "D14", "A12", "G12", "G19"], seq: "G14 D12 D14 A12 | D12 D14 G12 G19", tip: "Visoko na vratu, malo noti. Uči ga na kraju.", do: "Samo takt 1, pa 3, pa 5. Ruka skoči i mora da pogodi prag." }
     ],
     theory: "Pesma je u H molu, a okosnica je pentatonika: H D E F♯ A. Zato ne pamtiš sve taktove, nego nekoliko oblika na vratu i redosled kojim se javljaju. H imaš na više mesta: A2, G4, E7 i D9.",
     listen: "Slušaj kad se bas vrati na H. To je znak da je blok gotov i da počinje sledeći.",
     exercises: [
-      "Zalet i pečat polako (oko 100 BPM), bez gledanja u tab.",
-      "Strofa (takt 17–19) u krug: motor, odgovor, uspon.",
+      "Koraci 1–3 (koren, prazna A, pečat) uz snimak na 60%.",
+      "Koraci 4–6 (odgovor, uspon, spust): takti 17–24 u krug, pa na 100%.",
+      "Korak 7 i 8 (zalet i fraza): takti 9–16 u krug.",
+      "Takti 17–36 zaredom, bez gledanja u tab.",
+      "Koraci 9–10 (uzlaz i finale), pa korak 11 (uvod).",
       "Ceo tab u prikazu Tab na 75% tempa, pa diži do 151."
     ],
     sources: [["Tvoj GP fajl „W.A.S.P. - The Real Me.gp“", ""]]
@@ -703,7 +713,8 @@ function renderCards(){
   <div><h2>${escC(c.title)}</h2><div class="by">${escC(c.artist)} · ${escC(c.year)}</div></div>
   <div class="facts">${c.facts.map(f=>`<span>${escC(f[0])}: <b>${escC(f[1])}</b></span>`).join('')}</div>
   <dl class="chords">${c.chords.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl>
-  ${c.maps?`<section><h3>Mapa na vratu</h3><div class="maps">${c.maps.map(m=>`<figure><figcaption><b>${escC(m.t)}</b><span class="mono">${escC(m.seq)}</span></figcaption>${fretMap(m)}<small>${escC(m.tip)}</small></figure>`).join('')}</div></section>`:''}
+  ${c.plan?`<section><h3>Redosled pesme</h3><dl class="chords">${c.plan.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl></section>`:''}
+  ${c.maps?`<section><h3>${c.plan?'Korak po korak':'Mapa na vratu'}</h3><div class="maps">${c.maps.map(m=>`<figure><figcaption><b>${escC(m.t)}</b>${m.bars?`<span class="chip">takt ${escC(m.bars)}</span>`:''}<span class="mono">${escC(m.seq)}</span></figcaption>${fretMap(m)}${m.do?`<p><b>Vežba:</b> ${escC(m.do)}</p>`:''}<small>${escC(m.tip)}</small></figure>`).join('')}</div></section>`:''}
   <section><h3>Teorija</h3><p>${escC(c.theory)}</p></section>
   <section><h3>Šta da čuješ</h3><p>${escC(c.listen)}</p></section>
   <section><h3>Vežbe uz snimak</h3><ol class="ex">${c.exercises.map((x,k)=>`<li><label><input type="checkbox" data-ex="${k}" ${e[k]?'checked':''}><span>${escC(x)}</span></label></li>`).join('')}</ol></section>

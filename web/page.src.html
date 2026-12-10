@@ -524,7 +524,8 @@ function renderCards(){
   <div><h2>${escC(c.title)}</h2><div class="by">${escC(c.artist)} · ${escC(c.year)}</div></div>
   <div class="facts">${c.facts.map(f=>`<span>${escC(f[0])}: <b>${escC(f[1])}</b></span>`).join('')}</div>
   <dl class="chords">${c.chords.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl>
-  ${c.maps?`<section><h3>Мапа на врату</h3><div class="maps">${c.maps.map(m=>`<figure><figcaption><b>${escC(m.t)}</b><span class="mono">${escC(m.seq)}</span></figcaption>${fretMap(m)}<small>${escC(m.tip)}</small></figure>`).join('')}</div></section>`:''}
+  ${c.plan?`<section><h3>Редослед песме</h3><dl class="chords">${c.plan.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl></section>`:''}
+  ${c.maps?`<section><h3>${c.plan?'Корак по корак':'Мапа на врату'}</h3><div class="maps">${c.maps.map(m=>`<figure><figcaption><b>${escC(m.t)}</b>${m.bars?`<span class="chip">такт ${escC(m.bars)}</span>`:''}<span class="mono">${escC(m.seq)}</span></figcaption>${fretMap(m)}${m.do?`<p><b>Вежба:</b> ${escC(m.do)}</p>`:''}<small>${escC(m.tip)}</small></figure>`).join('')}</div></section>`:''}
   <section><h3>Теорија</h3><p>${escC(c.theory)}</p></section>
   <section><h3>Шта да чујеш</h3><p>${escC(c.listen)}</p></section>
   <section><h3>Вежбе уз снимак</h3><ol class="ex">${c.exercises.map((x,k)=>`<li><label><input type="checkbox" data-ex="${k}" ${e[k]?'checked':''}><span>${escC(x)}</span></label></li>`).join('')}</ol></section>
