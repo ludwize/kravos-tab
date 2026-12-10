@@ -316,7 +316,7 @@ function analyse(){
     }
   }
   S.sections=[];S.secOf=[];let cur=null;
-  score.masterBars.forEach((m,i)=>{if(i===0||m.section){const name=m.section?(m.section.text||''):'';cur={name,label:srLabel(name)||'Почетак',kind:kindOf(name),start:i,end:i};S.sections.push(cur)}cur.end=i;S.secOf[i]=cur});
+  score.masterBars.forEach((m,i)=>{if(i===0||m.section){const name=m.section?(m.section.text||''):'';cur={name,label:srLabel(name)||(i===0?'Почетак':'Прелаз'),kind:kindOf(name)||(i>0&&!name.trim()?'prelaz':null),start:i,end:i};S.sections.push(cur)}cur.end=i;S.secOf[i]=cur});
 }
 const WORDS=[[/pre-?chorus/i,'Предрефрен'],[/chorus/i,'Рефрен'],[/verse/i,'Строфа'],[/intro/i,'Увод'],[/bridge/i,'Бриџ'],[/guitar solo/i,'Соло'],[/solo/i,'Соло'],[/outro/i,'Одјава'],[/interlude/i,'Међуигра'],[/ending/i,'Крај'],[/riff/i,'Риф'],[/break/i,'Брејк']];
 function srLabel(s){if(!s)return '';let o=s.trim();if(/outro/i.test(o)&&/chorus/i.test(o))return 'Рефрен (одјава)';for(const [re,w] of WORDS)o=o.replace(re,w);return o}
@@ -351,7 +351,7 @@ function showSection(mbi){
   const sec=S.secOf[mbi];if(!sec||sec===curSec)return;curSec=sec;
   const prog=progression(sec).map(c=>c.name).join(' – ');
   const L=BUILTIN_LESSONS[S.title.trim().toLowerCase()];
-  const tip=(L&&L[sec.kind])||'';
+  const tip=(L&&(L[sec.kind]||L[sec.name.trim().toLowerCase()]))||'';
   $('#hSec').textContent=sec.label;$('#hProg').textContent=prog;$('#hTip').textContent=tip;
 }
 
