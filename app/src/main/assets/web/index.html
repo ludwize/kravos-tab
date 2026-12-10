@@ -185,11 +185,7 @@ body.cards #cardsView{display:grid!important}
     <button data-v="1" role="radio">Snimak</button>
     <button data-v="0" role="radio">Sint</button>
   </div></div>
-  <div class="grpl" id="stdGrp" hidden><span class="lbl">Pragovi</span><div class="levels" id="stdSw" role="radiogroup" aria-label="Pragovi na basu">
-    <button data-v="0" role="radio">Iz fajla</button>
-    <button data-v="1" role="radio">Prag niže</button>
-  </div></div>
-  <div class="grpl" id="keyGrp" hidden><span class="lbl">Ton snimka</span><div class="levels" role="group" aria-label="Ton snimka u polustepenima">
+  <div class="grpl" id="keyGrp" hidden><span class="lbl">Pragovi</span><div class="levels" role="group" aria-label="Pomeraj pragova u polustepenima, snimak ide za njima">
     <button id="keyDown" aria-label="Spusti pola tona">−</button>
     <button id="keyVal" aria-label="Vrati na početno">0</button>
     <button id="keyUp" aria-label="Podigni pola tona">+</button>
@@ -499,7 +495,7 @@ function analyse(){
     }
   }
   S.sections=[];S.secOf=[];let cur=null;
-  score.masterBars.forEach((m,i)=>{if(i===0||m.section){const name=m.section?(m.section.text||''):'';cur={name,label:srLabel(name)||(i===0?'Početak':'Prelaz'),kind:kindOf(name)||(i>0&&!name.trim()?'prelaz':null),start:i,end:i};S.sections.push(cur)}cur.end=i;S.secOf[i]=cur});
+  score.masterBars.forEach((m,i)=>{if(i===0||m.section){const name=m.section?(m.section.text||''):'';cur={name,label:srLabel(name)||'Početak',kind:kindOf(name),start:i,end:i};S.sections.push(cur)}cur.end=i;S.secOf[i]=cur});
 }
 const WORDS=[[/pre-?chorus/i,'Predrefren'],[/chorus/i,'Refren'],[/verse/i,'Strofa'],[/intro/i,'Uvod'],[/bridge/i,'Bridž'],[/guitar solo/i,'Solo'],[/solo/i,'Solo'],[/outro/i,'Odjava'],[/interlude/i,'Međuigra'],[/ending/i,'Kraj'],[/riff/i,'Rif'],[/break/i,'Brejk']];
 function srLabel(s){if(!s)return '';let o=s.trim();if(/outro/i.test(o)&&/chorus/i.test(o))return 'Refren (odjava)';for(const [re,w] of WORDS)o=o.replace(re,w);return o}
@@ -534,7 +530,7 @@ function showSection(mbi){
   const sec=S.secOf[mbi];if(!sec||sec===curSec)return;curSec=sec;
   const prog=progression(sec).map(c=>c.name).join(' – ');
   const L=BUILTIN_LESSONS[S.title.trim().toLowerCase()];
-  const tip=(L&&(L[sec.kind]||L[sec.name.trim().toLowerCase()]))||'';
+  const tip=(L&&L[sec.kind])||'';
   $('#hSec').textContent=sec.label;$('#hProg').textContent=prog;$('#hTip').textContent=tip;
 }
 
@@ -555,33 +551,33 @@ $$('#srcSw button').forEach(b=>b.onclick=()=>{OPT.rec=b.dataset.v==='1';saveOpt(
 // Pitches stay the same. An open string moves to fret 4 of the string below; below the low E
 // there is nothing, so that note (and the rest of its low run in the bar) goes up an octave.
 function halfDown(tu){return [[42,37,32,27],[42,37,32,27,22]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]))}
-function toStandard(staff){
-  staff.stringTuning.tunings=staff.tuning.map(p=>p+1);
+function shiftFrets(staff,d){
+  const tun=staff.tuning.map(p=>p+1),L=tun.length,open=n=>tun[L-n],low=tun[L-1];
+  staff.stringTuning.tunings=tun;staff.stringTuning.name='';
   try{staff.stringTuning.finish()}catch(e){}
-  staff.stringTuning.name=''; // drops the file's "tune down 1/2 step" note
-  for(const bar of staff.bars)for(const v of bar.voices){let up=false;for(const b of v.beats){
+  if(!d)return;
+  for(const bar of staff.bars)for(const v of bar.voices){let run=false;for(const b of v.beats){
     for(const n of b.notes){
-      if(n.isDead){if(n.fret>0)n.fret--;continue}
-      if(n.string===1&&(n.fret===0||(up&&n.fret<=4))){up=true;n.string=3;n.fret+=1}
-      else if(n.fret>0)n.fret--;
-      else{n.string--;n.fret=4}
+      if(n.isDead){n.fret=Math.max(0,n.fret+d);continue}
+      let p=open(n.string)+n.fret+d,f=n.fret+d,oct=false;
+      if(p<low||(run&&p<low+12)){p+=12;run=true;oct=true}
+      if(oct){for(let s2=1;s2<=L;s2++){const fr=p-open(s2);if(fr>=0&&fr<=5){n.string=s2;n.fret=fr;break}}}
+      else if(f<0){n.string--;n.fret=f+5}
+      else n.fret=f;
     }
     if(b.noteStringLookup)b.noteStringLookup=new Map(b.notes.map(n=>[n.string,n]));
   }}
 }
 const stdKey=()=>(S.title||'').trim().toLowerCase();
-// The Real Me recording sits about 20 cents sharp (see keyFine)
 const upSong=()=>/real me/.test(stdKey());
+// half-step-down file on a standard bass: d frets up (+) or down (-) from the file's numbers;
+// the recording moves by 1+d so tab and sound stay together (default 0 for every such song: the file frets on a standard bass)
 function pickTuning(score){
-  const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning),low=can&&!!(OPT.low||{})[stdKey()];
-  // default for every half-step-down file (as first set up for The Real Me): the file's frets on a standard-tuned bass
-  S.std=low?'low':can?'up':null;
-  $('#stdGrp').hidden=!can;
-  $$('#stdSw button').forEach(b=>{const x=(b.dataset.v==='1')===low;b.classList.toggle('on',x);b.setAttribute('aria-checked',x)});
-  if(low)toStandard(staff);
-  else if(S.std==='up'){staff.stringTuning.tunings=staff.tuning.map(p=>p+1);staff.stringTuning.name=''}
+  const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning);
+  S.can=can;S.d=0;if(!can)return;
+  const v=(OPT.sh||{})[stdKey()];S.d=v===undefined?0:v;
+  shiftFrets(staff,S.d);
 }
-$$('#stdSw button').forEach(b=>b.onclick=()=>{OPT.low=Object.assign({},OPT.low,{[stdKey()]:b.dataset.v==='1'});saveOpt();build()});
 
 // ---------- key of the recording: shift pitch, keep tempo (so the sync points still fit) ----------
 function shiftWorker(){
@@ -631,20 +627,19 @@ async function shiftAudio(raw,semi){
     SHIFT.key=key;SHIFT.wav=new Uint8Array(buf);return SHIFT.wav;
   }finally{w.terminate();URL.revokeObjectURL(url)}
 }
-// semitones chosen on screen; a half-step-down song starts at +1 when played with the file's frets
-const keyId=()=>stdKey()+(S.std==='low'?'|low':'');
-const keySteps=()=>{const v=(OPT.key||{})[keyId()];return v===undefined?(S.std==='up'?1:0):v};
+const keySteps=()=>S.can?1+S.d:0;
 // this recording sits about 20 cents sharp; pull it onto a normal tuner
 const keyFine=()=>upSong()?-0.2:0;
 function keyUi(score){
   const rec=!!(score.backingTrack&&score.backingTrack.rawAudioFile)&&OPT.rec!==false,n=keySteps();
-  $('#keyGrp').hidden=!rec;$('#keyVal').textContent=(n>0?'+':'')+n;
-  return rec?n+keyFine():0;
+  $('#keyGrp').hidden=!S.can;$('#keyVal').textContent=(S.d>0?'+':'')+S.d;
+  return rec&&S.can?n+keyFine():0;
 }
-function setKey(n){if(!S.score)return;OPT.key=Object.assign({},OPT.key,{[keyId()]:Math.max(-4,Math.min(4,n))});saveOpt();build()}
-$('#keyDown').onclick=()=>setKey(keySteps()-1);
-$('#keyUp').onclick=()=>setKey(keySteps()+1);
-$('#keyVal').onclick=()=>{if(!S.score)return;const o=Object.assign({},OPT.key);delete o[keyId()];OPT.key=o;saveOpt();build()};
+const KN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B','H'];
+function setShift(d){if(!S.score||!S.can)return;OPT.sh=Object.assign({},OPT.sh,{[stdKey()]:Math.max(-4,Math.min(2,d))});saveOpt();build()}
+$('#keyDown').onclick=()=>setShift(S.d-1);
+$('#keyUp').onclick=()=>setShift(S.d+1);
+$('#keyVal').onclick=()=>{if(!S.score||!S.can)return;const o=Object.assign({},OPT.sh);delete o[stdKey()];OPT.sh=o;saveOpt();build()};
 
 // ---------- build & render ----------
 function build(){
@@ -670,7 +665,7 @@ function build(){
 function tuningBanner(){
   const tu=S.score.tracks[S.track].staves[0].tuning,el=$('#tuneBanner');
   const std=[[43,38,33,28],[43,38,33,28,23],[48,43,38,33,28,23]].some(s=>s.length===tu.length&&s.every((p,i)=>p===tu[i]));
-  if(S.std){el.textContent=S.std==='low'?'Prepravljeno za običan štim: jedan prag niže nego u fajlu.':'Običan štim, pragovi iz fajla: sviraš pola tona iznad originala.';el.hidden=false;return}
+  if(S.can){const k=1+S.d,key=upSong()?' · '+KN[((k%12)+12)%12]+' mol':'';el.textContent='Običan štim. Pragovi '+(S.d>0?'+':'')+S.d+' od fajla, '+(k?(k>0?'+':'')+k+' pol. na originalu':'kao original')+key+'.';el.hidden=false;return}
   if(!tu.length||std){el.hidden=true;return}
   el.innerHTML='Pazi na štim: <span class="mono">'+[...tu].reverse().map(nn).join(' ')+'</span>';el.hidden=false;
 }
