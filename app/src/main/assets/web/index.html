@@ -347,6 +347,14 @@ const CARDS = [
     concept: "Blokovi na vratu",
     facts: [["Tonalitet", "H mol (pragovi −2 od fajla)"], ["Tempo", "151 BPM"], ["Štim", "običan (E A D G)"], ["Snimak", "−1 na originalu"]],
     chords: [["Uvod", "takt 1, 3, 5"], ["Zalet", "10, 14, 26, 30, 34, 66"], ["Pečat", "13, 25, 29, 69"], ["Strofa", "17–19, 37–39, 73–75, 97–99"], ["Uspon", "19, 23, 39, 51, 75, 79, 99"], ["Oktava više", "zalet, 47, 71, 83, 91 (ispod prazne E nema mesta)"], ["Finale", "113–118"]],
+    harmNote: "Gitara u ovoj pesmi najviše svira snagu (koren i kvinta, bez terce). Ti kao basista sviraš koren, a ostale tonove akorda koristiš za prolaze. Puni krug = koren, debeli obod = kvinta, ostalo = terca. Crveno je tamo gde je koren.",
+    harm: [
+      { n: "H mol", t: ["H", "D", "F♯"], use: "Osnovni akord pesme. Gitara svira H5 (samo H i F♯). Koren: A2, G4, E7, D9." },
+      { n: "A (dur)", t: ["A", "C♯", "E"], use: "Gitara A5 (A i E). Koren: prazna A, G2, E5, D7." },
+      { n: "E mol", t: ["E", "G", "H"], use: "Gitara E5 (E i H). Koren: prazna E, D2, A7, G9." },
+      { n: "D (dur)", t: ["D", "F♯", "A"], use: "Gitara D5 (D i A). Koren: prazna D, A5, G7, E10." },
+      { n: "G (dur)", t: ["G", "H", "D"], use: "Retko, kao prolaz. Koren: prazna G, E3, D5, A10." }
+    ],
     plan: [["1–8 Uvod", "korak 11"], ["9–16", "dugi H, zalet (7), fraza (8), pečat (3), zalet i odgovor"], ["17–28 Strofa", "motor (1), odgovor (4), uspon (5), spust (6), pa ponovo; 25–28 zalet i fraza"], ["29–36", "pečat, zalet, fraza, pa zalet i uspon"], ["37–45 Strofa 2", "kao 17–24, na kraju uzlaz (9)"], ["46–56 Most", "oblici iz uspona i odgovora"], ["57–72", "uvod visoko, pa zalet"], ["73–80 Strofa 3", "kao 17–24"], ["81–96", "galop A2 A0 i skokovi na E i D"], ["97–105 Strofa 4", "kao 17–24, pa uzlaz (9)"], ["106–119 Finale", "note na E7 i D9 (10)"]],
     maps: [
       { t: "1. Koren", bars: "17", root: "H", from: 0, to: 3, dots: ["A2"], seq: "A2 A2 A2 A2 A2 A2", tip: "Samo H na A žici, jedan prst.", do: "Ravne osminke uz snimak, dok ne prestaneš da gledaš u ruku." },
@@ -705,6 +713,19 @@ function fretMap(m){
     s+=`<circle cx="${x(f)}" cy="${Y[k]}" r="12" fill="${root?'var(--accent)':'var(--chip)'}" stroke="${root?'var(--accent)':'var(--muted)'}"/><text x="${x(f)}" y="${Y[k]+4}" font-size="11" font-weight="700" text-anchor="middle" fill="${root?'var(--accent-ink)':'var(--ink)'}">${name}</text>`}
   return s+'</svg>';
 }
+// whole neck (open string to fret 12) with every note of one chord; tones = [root, third, fifth] as note names
+function chordNeck(c){
+  const N=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B','H'],base={G:7,D:2,A:9,E:4},Y={G:18,D:44,A:70,E:96};
+  const pc=c.t.map(x=>N.indexOf(x)),W=38,X0=26,F=12,width=X0+(F+1)*W+4,x=f=>X0+f*W+W/2;
+  let s=`<svg viewBox="0 0 ${width} 134" style="width:100%;max-width:${width*1.5}px;display:block" role="img" aria-label="${escC(c.n+': '+c.t.join(' '))}">`;
+  for(const k in Y)s+=`<line x1="${X0}" y1="${Y[k]}" x2="${width-4}" y2="${Y[k]}" stroke="var(--line)" stroke-width="1.5"/><text x="8" y="${Y[k]+4}" font-size="12" fill="var(--muted)">${k}</text>`;
+  for(let i=0;i<=F+1;i++)s+=`<line x1="${X0+i*W}" y1="18" x2="${X0+i*W}" y2="96" stroke="var(--line)"${i===1?' stroke-width="2.5"':''}/>`;
+  for(let f=0;f<=F;f++)s+=`<text x="${x(f)}" y="126" font-size="11" text-anchor="middle" fill="${[3,5,7,9,12].includes(f)?'var(--ink)':'var(--muted)'}" font-weight="${[3,5,7,9,12].includes(f)?700:400}">${f}</text>`;
+  for(const k in Y)for(let f=0;f<=F;f++){const i=pc.indexOf((base[k]+f)%12);if(i<0)continue;
+    const root=i===0,five=i===2;
+    s+=`<circle cx="${x(f)}" cy="${Y[k]}" r="11" fill="${root?'var(--accent)':'var(--chip)'}" stroke="${root||five?'var(--accent)':'var(--muted)'}" stroke-width="${five?2:1}"/><text x="${x(f)}" y="${Y[k]+4}" font-size="10" font-weight="700" text-anchor="middle" fill="${root?'var(--accent-ink)':'var(--ink)'}">${N[(base[k]+f)%12]}</text>`}
+  return s+'</svg>';
+}
 function renderCards(){
   const done=CARDS.filter(cardDone).length;
   $('#cList').innerHTML='<div class="prog">'+done+' / '+CARDS.length+' pesama naučeno</div>'+CARDS.map((c,i)=>`<button class="ci ${c.id===CV.cur?'on':''} ${cardDone(c)?'done':''}" data-id="${c.id}" aria-label="${escC(c.title)}"><span class="n">${i+1}</span><b>${escC(c.title)}</b><span class="ck">${cardDone(c)?'✓':''}</span><small>${escC(c.concept)}</small></button>`).join('');
@@ -713,6 +734,7 @@ function renderCards(){
   <div><h2>${escC(c.title)}</h2><div class="by">${escC(c.artist)} · ${escC(c.year)}</div></div>
   <div class="facts">${c.facts.map(f=>`<span>${escC(f[0])}: <b>${escC(f[1])}</b></span>`).join('')}</div>
   <dl class="chords">${c.chords.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl>
+  ${c.harm?`<section><h3>Akordi (referenca)</h3><p>${escC(c.harmNote||'')}</p><div class="maps">${c.harm.map(h=>`<figure><figcaption><b>${escC(h.n)}</b><span class="mono">${escC(h.t.join(' '))}</span></figcaption>${chordNeck(h)}<small>${escC(h.use)}</small></figure>`).join('')}</div></section>`:''}
   ${c.plan?`<section><h3>Redosled pesme</h3><dl class="chords">${c.plan.map(r=>`<dt>${escC(r[0])}</dt><dd>${escC(r[1])}</dd>`).join('')}</dl></section>`:''}
   ${c.maps?`<section><h3>${c.plan?'Korak po korak':'Mapa na vratu'}</h3><div class="maps">${c.maps.map(m=>`<figure><figcaption><b>${escC(m.t)}</b>${m.bars?`<span class="chip">takt ${escC(m.bars)}</span>`:''}<span class="mono">${escC(m.seq)}</span></figcaption>${fretMap(m)}${m.do?`<p><b>Vežba:</b> ${escC(m.do)}</p>`:''}<small>${escC(m.tip)}</small></figure>`).join('')}</div></section>`:''}
   <section><h3>Teorija</h3><p>${escC(c.theory)}</p></section>
