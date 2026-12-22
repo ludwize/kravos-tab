@@ -589,11 +589,11 @@ function shiftFrets(staff,d){
 const stdKey=()=>(S.title||'').trim().toLowerCase();
 const upSong=()=>/real me/.test(stdKey());
 // half-step-down file on a standard bass: d frets up (+) or down (-) from the file's numbers;
-// the recording moves by 1+d so tab and sound stay together (default 0 for every such song: the file frets on a standard bass)
+// the recording moves by 1+d so tab and sound stay together (default 0 = the file frets on a standard bass; The Real Me starts at -2 = B minor, same as its card)
 function pickTuning(score){
   const staff=score.tracks[S.track].staves[0],can=halfDown(staff.tuning);
   S.can=can;S.d=0;if(!can)return;
-  const v=(OPT.sh||{})[stdKey()];S.d=v===undefined?0:v;
+  const v=(OPT.sh||{})[stdKey()];S.d=v===undefined?(upSong()?-2:0):v;
   shiftFrets(staff,S.d);
 }
 
